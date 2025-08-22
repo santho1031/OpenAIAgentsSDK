@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenAI Agents SDK Notes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .slide {
+            display: none;
+        }
+        .slide.active {
+            display: block;
+        }
+        /* Simple fade transition */
+        .slide-content {
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .code-snippet {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        pre {
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 16px;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-x: auto;
+        }
+        .token.keyword { color: #c586c0; }
+        .token.string { color: #ce9178; }
+        .token.function { color: #dcdcaa; }
+        .token.comment { color: #6a9955; }
+        .token.class-name { color: #4ec9b0; }
+        .token.parameter { color: #9cdcfe; }
+        .flow-box {
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            z-index: 10;
+        }
+        .flow-arrow {
+            font-size: 1.5rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div id="presentation-container" class="w-full max-w-4xl h-[500px] bg-black rounded-2xl shadow-2xl border border-gray-700 flex flex-col justify-center p-8 relative">
+
+        <!-- Slides will be injected here by JavaScript -->
+        <div id="slides-wrapper">
+
+            <!-- Slide 1: Title -->
+            <div class="slide active" data-slide="0">
+                <div class="slide-content text-center">
+                    <h1 class="text-6xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500">OpenAI Agents SDK</h1>
+                    <p class="text-2xl text-gray-300">From Chatbots to Actionable AI</p>
+                </div>
+            </div>
+
+            <!-- Slide 2: Core Idea -->
+            <div class="slide" data-slide="1">
+                <div class="slide-content text-center">
+                    <h2 class="text-4xl font-bold mb-8">The Core Idea</h2>
+                    <div class="flex justify-center items-center space-x-8">
+                        <div class="text-6xl">🚀</div>
+                        <div>
+                            <p class="text-xl font-semibold">Build agents that <span class="text-blue-400">do things</span></p>
+                            <p class="text-gray-400">Use tools, perform tasks, solve problems.</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-center items-center space-x-8 mt-8">
+                         <div class="text-6xl">🔗</div>
+                        <div>
+                            <p class="text-xl font-semibold">Built on the new <span class="text-purple-400">Responses API</span></p>
+                            <p class="text-gray-400">Replaces the older Assistants API.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Key Principles -->
+            <div class="slide" data-slide="2">
+                 <div class="slide-content">
+                    <h2 class="text-4xl font-bold mb-10 text-center">Key Principles</h2>
+                    <div class="grid md:grid-cols-3 gap-8 text-center">
+                        <div class="bg-gray-800 p-6 rounded-lg">
+                            <div class="text-5xl mb-4">🪶</div>
+                            <h3 class="text-xl font-bold mb-2">Lightweight & Flexible</h3>
+                            <p class="text-gray-400 text-sm">Minimalist, Python-native design. Use any model provider.</p>
+                        </div>
+                        <div class="bg-gray-800 p-6 rounded-lg">
+                            <div class="text-5xl mb-4">🥷</div>
+                            <h3 class="text-xl font-bold mb-2">Stays Out of the Way</h3>
+                            <p class="text-gray-400 text-sm">Automates the boring stuff so you can focus on your app's logic.</p>
+                        </div>
+                        <div class="bg-gray-800 p-6 rounded-lg">
+                            <div class="text-5xl mb-4">👉</div>
+                            <h3 class="text-xl font-bold mb-2">Makes Tasks Easy</h3>
+                            <p class="text-gray-400 text-sm">Simplifies using tools, managing safety, and debugging.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 4: Minimal Terminology -->
+            <div class="slide" data-slide="3">
+                <div class="slide-content">
+                    <h2 class="text-4xl font-bold mb-10 text-center">Minimal Terminology</h2>
+                    <div class="space-y-8">
+                        <div class="flex items-center justify-center">
+                            <div class="text-5xl mr-6">🤖</div>
+                            <div class="text-2xl"><span class="font-bold text-yellow-400">Agents</span> represent LLMs</div>
+                        </div>
+                        <div class="flex items-center justify-center">
+                            <div class="text-5xl mr-6">🤝</div>
+                            <div class="text-2xl"><span class="font-bold text-orange-400">Handoffs</span> represent interactions</div>
+                        </div>
+                        <div class="flex items-center justify-center">
+                            <div class="text-5xl mr-6">🚆</div>
+                            <div class="text-2xl"><span class="font-bold text-blue-400">Guardrails</span> represent controls</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 5: Three Steps -->
+            <div class="slide" data-slide="4">
+                <div class="slide-content text-center">
+                    <h2 class="text-4xl font-bold mb-10">Three Simple Steps 🏃</h2>
+                    <ol class="text-2xl space-y-6 text-left inline-block">
+                        <li><span class="font-bold text-gray-400 mr-3">1.</span>Create an instance of <code class="code-snippet">Agent</code></li>
+                        <li><span class="font-bold text-gray-400 mr-3">2.</span>Use <code class="code-snippet">with trace()</code> to track the agent</li>
+                        <li><span class="font-bold text-gray-400 mr-3">3.</span>Call <code class="code-snippet">runner.run()</code> to run the agent</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Slide 6: Code Example -->
+            <div class="slide" data-slide="5">
+                <div class="slide-content">
+                    <h2 class="text-3xl font-bold mb-4 text-center">Putting It All Together</h2>
+                    <pre><code><span class="token keyword">from</span> agents <span class="token keyword">import</span> <span class="token class-name">Agent</span>, <span class="token class-name">Runner</span>, <span class="token class-name">trace</span>
+
+<span class="token-comment"># 1. Create an agent with instructions</span>
+joke_agent = <span class="token function">Agent</span>(
+    <span class="token parameter">name</span>=<span class="token string">"clown"</span>, 
+    <span class="token parameter">instructions</span>=<span class="token string">"You are a joke cracker"</span>, 
+    <span class="token parameter">model</span>=<span class="token string">"gpt-4o-mini"</span>
+)
+
+<span class="token-comment"># 2. Trace the interaction</span>
+<span class="token keyword">with</span> <span class="token function">trace</span>(<span class="token string">"Telling a joke"</span>):
+    <span class="token-comment"># 3. Run the agent with a prompt</span>
+    result = <span class="token keyword">await</span> <span class="token class-name">Runner</span>.<span class="token function">run</span>(joke_agent, <span class="token string">"Tell me a joke about autonomous AI"</span>)
+    <span class="token function">print</span>(result.final_output)
+
+<span class="token-comment"># Output:</span>
+<span class="token-comment"># Why did the autonomous AI break up with its partner?</span>
+<span class="token-comment"># Because it needed more space... and fewer emotional algorithms!</span>
+</code></pre>
+                    <p class="text-center mt-4 text-sm text-blue-300">
+                        See the full interaction log here: <a href="https://platform.openai.com/traces" target="_blank" class="underline">platform.openai.com/traces</a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Slide 7: What is an Agent? -->
+            <div class="slide" data-slide="6">
+                <div class="slide-content">
+                    <h2 class="text-4xl font-bold mb-4 text-center">What is an Agent, Really?</h2>
+                    <blockquote class="text-center text-blue-300 italic text-lg border-l-4 border-blue-400 pl-4 mb-6 mx-auto max-w-2xl">
+                        "AI Agents are programs where LLM outputs control the workflow."
+                    </blockquote>
+                    <p class="text-center text-gray-400 mb-4">In practice, this involves any or all of these five traits:</p>
+                    <ol class="list-decimal list-inside text-orange-300 space-y-2 text-lg mx-auto max-w-md">
+                        <li>Multiple LLM calls</li>
+                        <li>LLMs with the ability to use Tools</li>
+                        <li>An environment where LLMs interact</li>
+                        <li>A Planner to coordinate activities</li>
+                        <li>Autonomy</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <!-- Slide 8: Trait 1 -->
+            <div class="slide" data-slide="7">
+                <div class="slide-content text-center">
+                    <h2 class="text-4xl font-bold mb-6">Trait 1: Multiple LLM Calls 🔄</h2>
+                    <p class="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">An agent makes a series of calls to refine answers or complete multi-step tasks.</p>
+                    <div class="text-left bg-gray-800 p-4 rounded-lg max-w-lg mx-auto">
+                        <p class="text-gray-400 mb-2">Example: "Summarize the article and list the people mentioned."</p>
+                        <p><span class="text-blue-400 font-semibold">Call 1:</span> "Summarize this: [article...]" → Gets summary.</p>
+                        <p><span class="text-purple-400 font-semibold">Call 2:</span> "From this summary, extract all names." → Gets list.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 9: Trait 2 -->
+            <div class="slide" data-slide="8">
+                <div class="slide-content text-center">
+                    <h2 class="text-4xl font-bold mb-6">Trait 2: Using Tools 🛠️</h2>
+                    <p class="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">The LLM uses external "tools" (APIs, functions) to get live data or perform actions.</p>
+                     <div class="text-left bg-gray-800 p-4 rounded-lg max-w-lg mx-auto">
+                        <p class="text-gray-400 mb-2">Example: "What's the weather in Boston?"</p>
+                        <p><span class="text-blue-400 font-semibold">1. Thought:</span> I need to know the weather. I will use the `get_weather` tool.</p>
+                        <p><span class="text-purple-400 font-semibold">2. Action:</span> Calls <code class="code-snippet">get_weather(city="Boston")</code>.</p>
+                        <p><span class="text-green-400 font-semibold">3. Result:</span> Tool returns "75°F, Sunny". LLM reports this to the user.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 10: Trait 3 -->
+            <div class="slide" data-slide="9">
+                <div class="slide-content text-center">
+                    <h2 class="text-4xl font-bold mb-6">Trait 3: Interactive Environment 🤝</h2>
+                    <p class="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">Multiple specialized agents collaborate, handing off tasks to each other.</p>
+                     <div class="text-left bg-gray-800 p-4 rounded-lg max-w-xl mx-auto">
+                        <p class="text-gray-400 mb-2">Example: "Book a flight and add it to my calendar."</p>
+                        <p><span class="text-blue-400 font-semibold">Travel Agent:</span> Finds and books the flight.</p>
+                        <p><span class="text-purple-400 font-semibold">Handoff:</span> Sends confirmation to Calendar Agent.</p>
+                        <p><span class="text-green-400 font-semibold">Calendar Agent:</span> Creates the calendar event.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 11: Trait 4 -->
+            <div class="slide" data-slide="10">
+                <div class="slide-content text-center">
+                    <h2 class="text-4xl font-bold mb-6">Trait 4: A Planner 🗺️</h2>
+                    <p class="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">The agent first creates a step-by-step plan before acting on a complex goal.</p>
+                     <div class="text-left bg-gray-800 p-4 rounded-lg max-w-2xl mx-auto">
+                        <p class="text-gray-400 mb-2">Goal: "Research top EVs and create a comparison table."</p>
+                        <ol class="list-decimal list-inside text-green-400">
+                           <li><span class="text-white">Plan: Search web for "best electric cars 2025".</span></li>
+                           <li><span class="text-white">Plan: For each car, find price, range, and charging time.</span></li>
+                           <li><span class="text-white">Plan: Organize the data into a table.</span></li>
+                           <li><span class="text-white">Plan: Present the table to the user.</span></li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 12: Trait 5 -->
+            <div class="slide" data-slide="11">
+                <div class="slide-content text-center">
+                    <h2 class="text-4xl font-bold mb-6">Trait 5: Autonomy 🤖💨</h2>
+                    <p class="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">The agent can pursue a goal on its own, without step-by-step human guidance.</p>
+                    <div class="text-left bg-gray-800 p-4 rounded-lg max-w-2xl mx-auto">
+                        <p class="text-gray-400 mb-2">Goal: "Monitor competitor websites for new products and email me a summary."</p>
+                        <p class="text-blue-400">The agent runs on a server, continuously:</p>
+                        <ol class="list-decimal list-inside text-white">
+                           <li>Checks the website every hour.</li>
+                           <li>Detects a new product page.</li>
+                           <li>Summarizes the content.</li>
+                           <li>Sends an email to the user... all automatically.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 13: Agentic Systems -->
+            <div class="slide" data-slide="12">
+                <div class="slide-content text-center">
+                    <h2 class="text-4xl font-bold mb-8">Agentic Systems: Two Types</h2>
+                    <div class="grid md:grid-cols-2 gap-8 text-left">
+                        <div class="bg-gray-800 p-6 rounded-lg border-l-4 border-yellow-400">
+                             <h3 class="text-2xl font-bold mb-3 flex items-center"><span class="text-4xl mr-4">🔀</span>Workflows</h3>
+                             <p class="text-gray-300">Systems where LLMs and tools are orchestrated through <span class="font-semibold text-yellow-300">predefined code paths</span>.</p>
+                        </div>
+                        <div class="bg-gray-800 p-6 rounded-lg border-l-4 border-orange-400">
+                            <h3 class="text-2xl font-bold mb-3 flex items-center"><span class="text-4xl mr-4">🤖</span>Agents</h3>
+                            <p class="text-gray-300">Systems where LLMs <span class="font-semibold text-orange-300">dynamically direct their own processes</span> and tool usage.</p>
+                        </div>
+                    </div>
+                     <p class="text-sm text-gray-500 mt-6">A distinction highlighted by Anthropic.</p>
+                </div>
+            </div>
+
+            <!-- Slide 14: Pattern 1 -->
+            <div class="slide" data-slide="13">
+                 <div class="slide-content text-center">
+                    <h2 class="text-3xl font-bold mb-4">Workflow Pattern 1: Prompt Chaining</h2>
+                    <p class="text-lg text-gray-300 mb-6">Decompose a task into a fixed, linear series of sub-tasks.</p>
+                    <div class="flex justify-center items-center space-x-2">
+                        <div class="flow-box bg-orange-500/20 border-orange-500">IN</div>
+                        <div class="flow-arrow">&rarr;</div>
+                        <div class="flow-box bg-yellow-500/20 border-yellow-500">LLM 1</div>
+                        <div class="flow-arrow">&rarr;</div>
+                        <div class="flow-box bg-blue-500/20 border-blue-500">Gate</div>
+                        <div class="flow-arrow">&rarr;</div>
+                        <div class="flow-box bg-yellow-500/20 border-yellow-500">LLM 2</div>
+                        <div class="flow-arrow">&rarr;</div>
+                        <div class="flow-box bg-orange-500/20 border-orange-500">OUT</div>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-4"><b>Example:</b> First, translate a user's text to English. Then, summarize the English text.</p>
+                </div>
+            </div>
+
+            <!-- Slide 15: Pattern 2 -->
+            <div class="slide" data-slide="14">
+                 <div class="slide-content text-center">
+                    <h2 class="text-3xl font-bold mb-4">Workflow Pattern 2: Routing</h2>
+                    <p class="text-lg text-gray-300 mb-6">Direct an input to a specialized sub-task, ensuring separation of concerns.</p>
+                    <div class="flex justify-center items-center">
+                        <div class="flow-box bg-orange-500/20 border-orange-500">IN</div>
+                        <div class="flow-arrow mx-2">&rarr;</div>
+                        <div class="flow-box bg-purple-500/20 border-purple-500">LLM Router</div>
+                        <div class="flow-arrow mx-2">&rarr;</div>
+                        <div class="flex flex-col space-y-2 border-l-2 border-dashed border-gray-600 pl-4">
+                            <div class="flow-box bg-yellow-500/20 border-yellow-500">LLM 1 (e.g. Sales)</div>
+                            <div class="flow-box bg-yellow-500/20 border-yellow-500">LLM 2 (e.g. Support)</div>
+                            <div class="flow-box bg-yellow-500/20 border-yellow-500">LLM 3 (e.g. General)</div>
+                        </div>
+                         <div class="flow-arrow mx-2">&rarr;</div>
+                        <div class="flow-box bg-orange-500/20 border-orange-500">OUT</div>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-4"><b>Example:</b> A customer service bot decides if a query is for sales, support, or billing.</p>
+                </div>
+            </div>
+
+            <!-- Slide 16: Pattern 3 -->
+            <div class="slide" data-slide="15">
+                 <div class="slide-content text-center">
+                    <h2 class="text-3xl font-bold mb-4">Workflow Pattern 3: Parallelization</h2>
+                    <p class="text-lg text-gray-300 mb-6">Break down tasks and run multiple sub-tasks concurrently.</p>
+                     <div class="flex justify-center items-center space-x-4">
+                        <div class="flow-box bg-orange-500/20 border-orange-500">IN</div>
+                        <div class="flow-arrow">&rarr;</div>
+                        <div class="flow-box bg-blue-500/20 border-blue-500">Coordinator</div>
+                        <div class="flow-arrow">&rarr;</div>
+                        <div class="flex flex-col space-y-2 border-l-2 border-dashed border-gray-600 pl-4 py-2">
+                            <div class="flow-box bg-yellow-500/20 border-yellow-500">LLM 1</div>
+                            <div class="flow-box bg-yellow-500/20 border-yellow-500">LLM 2</div>
+                            <div class="flow-box bg-yellow-500/20 border-yellow-500">LLM 3</div>
+                        </div>
+                        <div class="flow-arrow">&rarr;</div>
+                        <div class="flow-box bg-blue-500/20 border-blue-500">Aggregator</div>
+                        <div class="flow-arrow">&rarr;</div>
+                        <div class="flow-box bg-orange-500/20 border-orange-500">OUT</div>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-4"><b>Example:</b> Ask three different "expert" agents for their opinion on a topic at the same time.</p>
+                </div>
+            </div>
+
+            <!-- Slide 17: Pattern 4 -->
+            <div class="slide" data-slide="16">
+                 <div class="slide-content text-center">
+                    <h2 class="text-3xl font-bold mb-4">Workflow Pattern 4: Orchestrator-Worker</h2>
+                    <p class="text-lg text-gray-300 mb-6">An LLM dynamically breaks down complex tasks and combines the results.</p>
+                     <div class="flex justify-center items-center space-x-4">
+                        <div class="flow-box bg-orange-500/20 border-orange-500">IN</div>
+                        <div class="flow-arrow">&rarr;</div>
+                        <div class="flow-box bg-purple-500/20 border-purple-500">Orchestrator LLM</div>
+                        <div class="flow-arrow">&rarr;</div>
+                        <div class="flex flex-col space-y-2 border-l-2 border-dashed border-gray-600 pl-4 py-2">
+                            <div class="flow-box bg-yellow-500/20 border-yellow-500">Worker LLM 1</div>
+                            <div class="flow-box bg-yellow-500/20 border-yellow-500">Worker LLM 2</div>
+                            <div class="flow-box bg-yellow-500/20 border-yellow-500">Worker LLM 3</div>
+                        </div>
+                        <div class="flow-arrow">&rarr;</div>
+                        <div class="flow-box bg-blue-500/20 border-blue-500">Synthesizer</div>
+                        <div class="flow-arrow">&rarr;</div>
+                        <div class="flow-box bg-orange-500/20 border-orange-500">OUT</div>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-4"><b>Example:</b> A trip planner asks workers to find flights, hotels, and activities, then combines the results.</p>
+                </div>
+            </div>
+
+            <!-- Slide 18: Pattern 5 -->
+            <div class="slide" data-slide="17">
+                 <div class="slide-content text-center">
+                    <h2 class="text-3xl font-bold mb-4">Workflow Pattern 5: Evaluator-Optimizer</h2>
+                    <p class="text-lg text-gray-300 mb-6">One LLM's output is validated and refined by another.</p>
+                     <div class="flex justify-center items-center space-x-2">
+                        <div class="flow-box bg-orange-500/20 border-orange-500">IN</div>
+                        <div class="flow-arrow">&rarr;</div>
+                        <div class="relative p-4 border border-dashed border-gray-600 rounded-lg">
+                            <div class="flex items-center space-x-2">
+                                <div class="flow-box bg-yellow-500/20 border-yellow-500">Generator LLM</div>
+                                <div class="flex flex-col text-center">
+                                    <span class="text-xs">Solution</span>
+                                    <span class="flow-arrow">&rarr;</span>
+                                    <span class="flow-arrow text-red-500">&larr;</span>
+                                    <span class="text-xs text-red-400">Feedback</span>
+                                </div>
+                                <div class="flow-box bg-red-500/20 border-red-500">Evaluator LLM</div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-center pl-2">
+                             <span class="flow-arrow text-green-500">&rarr;</span>
+                             <span class="text-xs text-green-400">Accepted</span>
+                        </div>
+                        <div class="flow-box bg-orange-500/20 border-orange-500">OUT</div>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-4"><b>Example:</b> An agent writes an email, and a second agent proofreads it for tone and grammar.</p>
+                </div>
+            </div>
+
+            <!-- Slide 19: Agent Characteristics -->
+            <div class="slide" data-slide="18">
+                <div class="slide-content text-center">
+                    <h2 class="text-4xl font-bold mb-8">By contrast, True Agents are:</h2>
+                    <div class="space-y-6 max-w-lg mx-auto text-left">
+                        <div class="flex items-center text-2xl">
+                            <span class="text-4xl mr-4">♾️</span>
+                            <div>
+                                <h3 class="font-bold text-orange-400">Open-ended</h3>
+                                <p class="text-lg text-gray-300">They can tackle goals without a predefined end state.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center text-2xl">
+                            <span class="text-4xl mr-4">🔄</span>
+                             <div>
+                                <h3 class="font-bold text-orange-400">Feedback Loops</h3>
+                                <p class="text-lg text-gray-300">They learn and adapt based on the results of their actions.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center text-2xl">
+                            <span class="text-4xl mr-4">🗺️</span>
+                             <div>
+                                <h3 class="font-bold text-orange-400">No Fixed Path</h3>
+                                <p class="text-lg text-gray-300">They dynamically decide the next best step to take.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 20: The Basic Agent Loop -->
+            <div class="slide" data-slide="19">
+                <div class="slide-content text-center">
+                    <h2 class="text-4xl font-bold mb-6">The Basic Agent Loop</h2>
+                    <p class="text-lg text-gray-300 mb-8 max-w-2xl mx-auto">This simple loop is the engine that enables agentic behavior.</p>
+                    <div class="flex justify-center items-center space-x-4">
+                        <div class="flow-box bg-orange-500/20 border-orange-500">HUMAN</div>
+                        <div class="flow-arrow">&rarr;</div>
+                        <div class="flex flex-col items-center space-y-2">
+                            <div class="flow-box bg-yellow-500/20 border-yellow-500">LLM Call</div>
+                            <div class="flow-arrow">&darr;</div>
+                            <div class="flow-box bg-blue-500/20 border-blue-500">STOP</div>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <span class="text-sm">Action &rarr;</span>
+                            <span class="text-sm">&larr; Feedback</span>
+                        </div>
+                        <div class="flow-box bg-green-500/20 border-green-500">ENVIRONMENT</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 21: Agent Loop Example -->
+            <div class="slide" data-slide="20">
+                <div class="slide-content text-center">
+                    <h2 class="text-4xl font-bold mb-6">Agent Loop: A Real-time Example</h2>
+                    <p class="text-lg text-gray-300 mb-6 max-w-3xl mx-auto">Let's trace the loop with a simple weather request.</p>
+                    <ol class="text-left space-y-2 text-lg bg-gray-800 p-4 rounded-lg max-w-2xl mx-auto">
+                        <li><span class="font-bold text-orange-400">Human:</span> "What's the weather in Boston?"</li>
+                        <li><span class="font-bold text-yellow-400">LLM Call:</span> Understands goal; knows it needs a tool.</li>
+                        <li><span class="font-bold text-blue-400">Action:</span> Calls the Weather API (`get_weather(city="Boston")`).</li>
+                        <li><span class="font-bold text-green-400">Feedback:</span> API (Environment) returns `{"temp": "75F"}`.</li>
+                        <li><span class="font-bold text-yellow-400">LLM Call:</span> Receives the temperature and formulates a response.</li>
+                        <li><span class="font-bold text-red-400">Stop:</span> Delivers the final answer: "It's 75°F in Boston."</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- NEW Slide 22: Risks & Controls -->
+            <div class="slide" data-slide="21">
+                <div class="slide-content">
+                    <h2 class="text-4xl font-bold mb-6 text-center">Risks & Controls of Agent Frameworks</h2>
+                    <div class="grid grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-2xl font-bold text-orange-400 mb-4">The Risks</h3>
+                            <ul class="space-y-4 text-lg">
+                                <li class="flex items-center"><span class="text-3xl mr-3">🛤️</span> Unpredictable Path</li>
+                                <li class="flex items-center"><span class="text-3xl mr-3">🔀</span> Unpredictable Output</li>
+                                <li class="flex items-center"><span class="text-3xl mr-3">💸</span> Unpredictable Costs</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-blue-400 mb-4">The Controls</h3>
+                             <ul class="space-y-4 text-lg">
+                                <li class="flex items-center"><span class="text-3xl mr-3">🖥️</span> Monitor & Trace</li>
+                                <li class="flex items-center"><span class="text-3xl mr-3">🚆</span> Implement Guardrails</li>
+                            </ul>
+                            <p class="mt-4 text-blue-300 italic">"Guardrails ensure your agents behave safely, consistently, and within your intended boundaries."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 23: Standout Features (Original) -->
+            <div class="slide" data-slide="22">
+                <div class="slide-content">
+                    <h2 class="text-4xl font-bold mb-10 text-center">Game-Changing Features</h2>
+                    <ul class="space-y-6 text-lg">
+                        <li class="flex items-center">
+                            <span class="text-4xl mr-4">🤝</span>
+                            <div>
+                                <span class="font-bold">Multi-Agent Handoffs:</span>
+                                <span class="text-gray-300"> Create teams of specialized AI agents that collaborate.</span>
+                            </div>
+                        </li>
+                        <li class="flex items-center">
+                            <span class="text-4xl mr-4">🌐</span>
+                            <div>
+                                <span class="font-bold">Built-in Web Search:</span>
+                                <span class="text-gray-300"> Give agents live access to up-to-date information.</span>
+                            </div>
+                        </li>
+                         <li class="flex items-center">
+                            <span class="text-4xl mr-4">👁️</span>
+                             <div>
+                                <span class="font-bold">Built-in Tracing:</span>
+                                <span class="text-gray-300"> Easily see what your agent is "thinking" to fix issues fast.</span>
+                            </div>
+                        </li>
+                        <li class="flex items-center">
+                            <span class="text-4xl mr-4">🎤</span>
+                             <div>
+                                <span class="font-bold">Real-time Voice:</span>
+                                <span class="text-gray-300"> Build next-gen voice assistants that can be interrupted.</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center space-x-4">
+            <button id="prevBtn" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-full disabled:opacity-50 disabled:cursor-not-allowed">
+                &larr;
+            </button>
+            <span id="slide-counter" class="text-gray-400 text-sm">1 / 23</span>
+            <button id="nextBtn" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-full disabled:opacity-50 disabled:cursor-not-allowed">
+                &rarr;
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- SCRIPT FOR SLIDESHOW LOGIC ---
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const slideCounter = document.getElementById('slide-counter');
+        let currentSlide = 0;
+        const totalSlides = slides.length;
+
+        function showSlide(index) {
+            // Hide all slides
+            slides.forEach(slide => {
+                slide.classList.remove('active');
+            });
+
+            // Show the target slide
+            const newSlide = document.querySelector(`.slide[data-slide="${index}"]`);
+            if (newSlide) {
+                newSlide.classList.add('active');
+            }
+            
+            // Update the counter
+            slideCounter.textContent = `${index + 1} / ${totalSlides}`;
+
+            // Update button states
+            prevBtn.disabled = index === 0;
+            nextBtn.disabled = index === totalSlides - 1;
+        }
+
+        // --- EVENT LISTENERS ---
+        nextBtn.addEventListener('click', () => {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentSlide > 0) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {
+                nextBtn.click();
+            } else if (e.key === 'ArrowLeft') {
+                prevBtn.click();
+            }
+        });
+
+        // Initialize the first slide
+        showSlide(currentSlide);
+    </script>
+</body>
+</html>
